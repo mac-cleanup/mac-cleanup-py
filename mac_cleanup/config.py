@@ -173,15 +173,19 @@ class Config:
         import inquirer  # pyright: ignore [reportMissingTypeStubs]
 
         from mac_cleanup.console import print_panel
+        from mac_cleanup.parser import args
 
-        # Prints the legend
-        print_panel(
-            text="[success]Enable: [yellow][warning]<space>[/warning] | [warning]<--[/warning] | [warning]-->[/warning]"
-            "\t[success]Confirm: [warning]<enter>[/warning]",
-            title="[info]Controls",
+        legend = (
+            "[success]Enable: [yellow][warning]<space>[/warning] | [warning]<--[/warning] | [warning]-->[/warning]"
+            "\t[success]Confirm: [warning]<enter>[/warning]"
         )
 
-        from mac_cleanup.parser import args
+        # Point users to module descriptions when they are hidden
+        if not args.verbose:
+            legend += "\n[info]Run with [warning]-v[/warning] to see what each module cleans"
+
+        # Prints the legend
+        print_panel(text=legend, title="[info]Controls")
 
         # Show inline module descriptions in verbose mode
         choices: list[str] | list[tuple[str, str]] = all_modules
