@@ -38,7 +38,9 @@ parser.add_argument("-p", "--custom-path", help="Specify path for custom modules
 
 parser.add_argument("-f", "--force", help="Accept all warnings", action="store_true")
 
-parser.add_argument("-v", "--verbose", help="Print folders to be deleted", action="store_true")
+parser.add_argument(
+    "-v", "--verbose", help="Print folders to be deleted and show module descriptions", action="store_true"
+)
 
 args = Args()
 parser.parse_args(namespace=args)

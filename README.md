@@ -120,9 +120,11 @@ options:
   -c, --configure    Open module configuration screen
   -p, --custom-path  Specify path for custom modules
   -f, --force        Accept all warnings
-  -v, --verbose      Print folders to be deleted
+  -v, --verbose      Print folders to be deleted and show module descriptions
 
 ```
+
+Run `mac-cleanup -c -v` to see a short description of every module in the configuration screen.
 
 ## 🌟 Contributing
 

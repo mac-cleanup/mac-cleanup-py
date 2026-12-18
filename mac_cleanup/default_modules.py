@@ -6,6 +6,8 @@ clc = Collector()
 
 
 def trash():
+    """Empty the Trash on all mounted volumes and the main disk."""
+
     with clc as unit:
         unit.message("Emptying the Trash 🗑 on all mounted volumes and the main HDD")
         unit.add(Path("/Volumes/*/.Trashes/*"))
@@ -13,6 +15,8 @@ def trash():
 
 
 def system_caches():
+    """Clear user cache files and system temp folders."""
+
     with clc as unit:
         unit.message("Clearing System Cache Files")
         unit.add(
@@ -24,6 +28,8 @@ def system_caches():
 
 
 def system_log():
+    """Clear system, diagnostic, Adobe, Mail and simulator log files."""
+
     with clc as unit:
         unit.message("Clearing System Log Files")
         unit.add(Path("/private/var/log/asl/*.asl"))
@@ -36,6 +42,8 @@ def system_log():
 
 
 def jetbrains():
+    """Clear JetBrains IDE log files."""
+
     from mac_cleanup.utils import check_exists
 
     if check_exists("~/Library/Logs/JetBrains/"):
@@ -45,6 +53,8 @@ def jetbrains():
 
 
 def adobe():
+    """Clear Adobe media cache files."""
+
     from mac_cleanup.utils import check_exists
 
     if check_exists("~/Library/Application Support/Adobe/"):
@@ -54,6 +64,8 @@ def adobe():
 
 
 def chrome():
+    """Clear Google Chrome application cache."""
+
     from mac_cleanup.utils import check_exists
 
     if check_exists("~/Library/Application Support/Google/Chrome/"):
@@ -63,18 +75,24 @@ def chrome():
 
 
 def ios_apps():
+    """Remove iOS applications stored by iTunes."""
+
     with clc as unit:
         unit.message("Cleaning up iOS Applications")
         unit.add(Path("~/Music/iTunes/iTunes Media/Mobile Applications/*"))
 
 
 def ios_backups():
+    """Remove iOS device backups."""
+
     with clc as unit:
         unit.message("Removing iOS Device Backups")
         unit.add(Path("~/Library/Application Support/MobileSync/Backup/*"))
 
 
 def xcode():
+    """Clear Xcode derived data, archives and device logs."""
+
     with clc as unit:
         unit.message("Cleaning up XCode Derived Data and Archives")
         unit.add(Path("~/Library/Developer/Xcode/DerivedData/*"))
@@ -83,6 +101,8 @@ def xcode():
 
 
 def xcode_simulators():
+    """Shut down and erase all Xcode simulators."""
+
     from mac_cleanup.utils import cmd
 
     if cmd("type 'xcrun'"):
@@ -111,6 +131,8 @@ def xcode_simulators():
 
 # Support deleting Dropbox Cache if they exist
 def dropbox():
+    """Clear Dropbox cache files."""
+
     from mac_cleanup.utils import check_exists
 
     if check_exists("~/Dropbox"):
@@ -120,6 +142,8 @@ def dropbox():
 
 
 def google_drive():
+    """Clear Google Drive File Stream cache files."""
+
     from mac_cleanup.utils import check_exists
 
     if check_exists("~/Library/Application Support/Google/DriveFS/"):
@@ -130,6 +154,8 @@ def google_drive():
 
 
 def composer():
+    """Clear Composer (PHP) cache."""
+
     from mac_cleanup.utils import cmd
 
     if cmd("type 'composer'"):
@@ -141,6 +167,8 @@ def composer():
 
 # Deletes Steam caches, logs, and temp files
 def steam():
+    """Clear Steam cache, log and temp files."""
+
     from mac_cleanup.utils import check_exists
 
     if check_exists("~/Library/Application Support/Steam/"):
@@ -156,6 +184,8 @@ def steam():
 
 # Deletes Minecraft logs
 def minecraft():
+    """Clear Minecraft cache and log files."""
+
     from mac_cleanup.utils import check_exists
 
     if check_exists("~/Library/Application Support/minecraft"):
@@ -176,6 +206,8 @@ def minecraft():
 
 # Deletes Lunar Client logs (Minecraft alternate client)
 def lunarclient():  # noqa
+    """Clear Lunar Client logs and caches."""
+
     from mac_cleanup.utils import check_exists
 
     if check_exists("~/.lunarclient"):
@@ -190,6 +222,8 @@ def lunarclient():  # noqa
 
 # Deletes Wget logs
 def wget_logs():
+    """Delete wget log and hosts files."""
+
     from mac_cleanup.utils import check_exists
 
     if check_exists("~/wget-log"):
@@ -201,6 +235,8 @@ def wget_logs():
 
 # Deletes Cacher logs / I dunno either
 def cacher():
+    """Delete Cacher logs."""
+
     from mac_cleanup.utils import check_exists
 
     if check_exists("~/.cacher"):
@@ -211,6 +247,8 @@ def cacher():
 
 # Deletes Android cache
 def android():
+    """Clear Android build cache."""
+
     from mac_cleanup.utils import check_exists
 
     if check_exists("~/.android"):
@@ -221,6 +259,8 @@ def android():
 
 # Clears Gradle caches
 def gradle():
+    """Clear Gradle caches."""
+
     from mac_cleanup.utils import check_exists
 
     if check_exists("~/.gradle"):
@@ -235,6 +275,8 @@ def gradle():
 
 # Deletes Kite Autocomplete logs
 def kite():
+    """Delete Kite logs."""
+
     from mac_cleanup.utils import check_exists
 
     if check_exists("~/.kite"):
@@ -244,6 +286,8 @@ def kite():
 
 
 def brew():
+    """Clean up Homebrew cache (and update/upgrade formulae with -u)."""
+
     from mac_cleanup.utils import cmd
 
     if cmd("type 'brew'"):
@@ -264,6 +308,8 @@ def brew():
 
 
 def gem():
+    """Remove old versions of Ruby gems."""
+
     from mac_cleanup.utils import cmd
 
     if cmd("type 'gem'"):  # TODO add count_dry
@@ -273,6 +319,8 @@ def gem():
 
 
 def docker():
+    """Prune stopped containers, unused images, volumes, networks and build cache in Docker."""
+
     from mac_cleanup.utils import cmd
 
     if cmd("type 'docker'"):  # TODO add count_dry
@@ -300,6 +348,8 @@ def docker():
 
 
 def pyenv():
+    """Clear pyenv-virtualenv cache."""
+
     from os import getenv
 
     if pyenv_path := getenv("PYENV_VIRTUALENV_CACHE_PATH"):
@@ -309,6 +359,8 @@ def pyenv():
 
 
 def npm():
+    """Clear npm cache."""
+
     from mac_cleanup.utils import cmd
 
     if cmd("type 'npm'"):
@@ -319,6 +371,8 @@ def npm():
 
 
 def pnpm():
+    """Prune pnpm store."""
+
     from mac_cleanup.utils import cmd
 
     if cmd("type 'pnpm'"):
@@ -329,6 +383,8 @@ def pnpm():
 
 
 def yarn():
+    """Clear Yarn cache."""
+
     from mac_cleanup.utils import cmd
 
     if cmd("type 'yarn'"):
@@ -339,6 +395,8 @@ def yarn():
 
 
 def bun():
+    """Clear Bun cache."""
+
     from mac_cleanup.utils import cmd
 
     if cmd("type 'bun'"):
@@ -349,6 +407,8 @@ def bun():
 
 
 def pod():
+    """Clear CocoaPods cache."""
+
     from mac_cleanup.utils import cmd
 
     if cmd("type 'pod'"):
@@ -360,6 +420,8 @@ def pod():
 
 
 def go():
+    """Clear Go module cache."""
+
     from mac_cleanup.utils import cmd
 
     if cmd("type 'go'"):
@@ -377,6 +439,8 @@ def go():
 
 # Deletes all Microsoft Teams Caches and resets it to default - can fix also some performance issues
 def microsoft_teams():
+    """Clear Microsoft Teams logs and caches."""
+
     from mac_cleanup.utils import check_exists
 
     if check_exists("~/Library/Application Support/Microsoft/Teams"):
@@ -398,6 +462,8 @@ def microsoft_teams():
 
 # Deletes Poetry cache
 def poetry():
+    """Clear Poetry cache."""
+
     from mac_cleanup.utils import check_exists, cmd
 
     if cmd("type 'poetry'") or check_exists("~/Library/Caches/pypoetry"):
@@ -412,12 +478,16 @@ def poetry():
 
 # Removes Java heap dumps
 def java_cache():
+    """Delete Java heap dumps."""
+
     with clc as unit:
         unit.message("Deleting Java heap dumps")
         unit.add(Path("~/*.hprof").with_prompt("All heap dumps (.hprof) in HOME dir will be deleted.\n" "Continue?"))
 
 
 def dns_cache():
+    """Flush the DNS cache."""
+
     with clc as unit:
         unit.message("Cleaning up DNS cache")
         unit.add(Command("sudo dscacheutil -flushcache"))
@@ -425,12 +495,16 @@ def dns_cache():
 
 
 def inactive_memory():
+    """Purge inactive memory."""
+
     with clc as unit:
         unit.message("Purging inactive memory")
         unit.add(Command("sudo purge"))
 
 
 def telegram():
+    """Clear old Telegram cache."""
+
     from mac_cleanup.utils import cmd
 
     with clc as unit:
@@ -453,6 +527,8 @@ def telegram():
 
 
 def conan():
+    """Clear Conan package cache."""
+
     with clc as unit:
         unit.message("Clearing conan cache")
         unit.add(Command("""conan remove "*" -c"""))
@@ -460,6 +536,8 @@ def conan():
 
 
 def nuget_cache():
+    """Empty the current user's .nuget folder."""
+
     with clc as unit:
         unit.message("Emptying the .nuget folder's content of the current user")
         unit.add(
@@ -470,6 +548,8 @@ def nuget_cache():
 
 
 def obsidian_caches():
+    """Clear Obsidian cache folders."""
+
     with clc as unit:
         unit.message("Deleting all cache folders of Obsidian")
         unit.add(Path("~/Library/Application Support/obsidian/Cache/"))
@@ -481,6 +561,8 @@ def obsidian_caches():
 
 
 def ea_caches():
+    """Clear EA App cache folders."""
+
     with clc as unit:
         unit.message("Deleting all cache folders of the EA App")
         unit.add(Path("~/Library/Application Support/Electronic Arts/EA app/IGOCache/"))
@@ -493,6 +575,8 @@ def ea_caches():
 
 
 def chromium_caches():
+    """Clear Chromium cache folders."""
+
     with clc as unit:
         unit.message("Deleting all cache folders of Chromium")
         unit.add(Path("~/Library/Application Support/Chromium/GraphiteDawnCache/"))
@@ -503,6 +587,8 @@ def chromium_caches():
 
 
 def arc():
+    """Delete Arc Browser cache, cookies, history and site data."""
+
     with clc as unit:
         unit.message("Deleting all cache, cookies, history, site data of Arc Browser")
         unit.add(Path("~/Library/Caches/Arc"))
