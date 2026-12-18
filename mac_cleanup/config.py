@@ -1,6 +1,6 @@
 """Config handler."""
 
-from inspect import getmembers, isfunction
+from inspect import getdoc, getmembers, isfunction
 from pathlib import Path
 from typing import Callable, Final, Optional, TypedDict, final
 
@@ -23,6 +23,9 @@ class Config:
 
     :param config_path_: Path to config location
     """
+
+    # Width of inquirer checkbox prefix with a small margin
+    __CHECKBOX_PREFIX_WIDTH: Final = 8
 
     def __init__(self, config_path_: Path):
         # Set config path
@@ -178,8 +181,15 @@ class Config:
             title="[info]Controls",
         )
 
+        from mac_cleanup.parser import args
+
+        # Show inline module descriptions in verbose mode
+        choices: list[str] | list[tuple[str, str]] = all_modules
+        if args.verbose:
+            choices = [(self.__get_choice_label(module_name), module_name) for module_name in all_modules]
+
         questions = inquirer.Checkbox(  # pyright: ignore [reportUnknownMemberType]
-            "modules", message="Active modules", choices=all_modules, default=enabled_modules, carousel=True
+            "modules", message="Active modules", choices=choices, default=enabled_modules, carousel=True
         )
 
         # Get user answers
@@ -200,6 +210,43 @@ class Config:
 
         # Write new config
         self.__write()
+
+    @staticmethod
+    def get_module_description(module: Callable[..., None]) -> str:
+        """
+        Gets short module description from the first line of its docstring.
+
+        :param module: Module function
+        :return: Description or empty string if module has no docstring
+        """
+
+        doc = getdoc(module)
+
+        return doc.splitlines()[0].strip() if doc else ""
+
+    def __get_choice_label(self, module_name: str) -> str:
+        """
+        Builds checkbox label with inline module description fitted into one terminal line.
+
+        :param module_name: Name of the module
+        :return: Label in format "name: description"
+        """
+
+        module = self.__modules.get(module_name)
+        description = self.get_module_description(module) if module else ""
+
+        if not description:
+            return module_name
+
+        label = f"{module_name}: {description}"
+
+        # Room left after checkbox prefix (e.g. "> [X] ") - avoids soft wraps in small terminals
+        max_width = max(console.width - self.__CHECKBOX_PREFIX_WIDTH, len(module_name))
+
+        if len(label) > max_width:
+            label = label[: max_width - 1].rstrip() + "…"
+
+        return label
 
     def __load_default(self) -> None:
         """Loads default modules."""

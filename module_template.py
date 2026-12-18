@@ -10,6 +10,8 @@ clc = Collector()
 
 # Module's name in configuration screen == function name
 def module_example_1():
+    """Short description shown next to the module in configuration screen with -v flag."""
+
     # Import anything you need from utils here
     from mac_cleanup.utils import check_exists, cmd
 

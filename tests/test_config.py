@@ -462,3 +462,123 @@ class TestConfig:
 
         # Check new config from second input
         assert config.get_config_data.get("enabled") == enabled_modules
+
+    @pytest.mark.parametrize("verbose", [True, False])
+    def test_configure_verbose_descriptions(self, verbose: bool, monkeypatch: MonkeyPatch):
+        """Test inline module descriptions in configuration screen of :class:`mac_cleanup.config.Config`"""
+
+        from inquirer.questions import TaggedValue  # pyright: ignore [reportMissingTypeStubs]
+
+        from mac_cleanup.console import console
+
+        # Wide terminal to avoid truncation
+        monkeypatch.setattr(console, "_width", 200)
+
+        # Simulate verbose flag
+        monkeypatch.setattr("mac_cleanup.parser.args.verbose", verbose)
+
+        # Dummy modules with and without description
+        def described():  # pragma: no cover
+            """Clear described cache.
+
+            Extra details.
+            """
+
+        def undescribed():  # pragma: no cover
+            pass
+
+        captured_choices: list[object] = list()
+
+        # Dummy prompt capturing shown choices
+        def dummy_prompt(questions: list[object], **kwargs: bool) -> dict[str, list[str]]:  # noqa
+            captured_choices.extend(questions[0].choices)  # pyright: ignore
+            return {"modules": ["described"]}
+
+        monkeypatch.setattr("inquirer.prompt", dummy_prompt)
+
+        with tempfile.NamedTemporaryFile(mode="w+") as f:
+            # Write dummy config
+            toml.dump(ConfigFile(enabled=["described"], custom_path=None), f)
+            f.flush()
+
+            config = Config(config_path_=Path(f.name))
+
+            # Replace default modules with dummy ones
+            config.get_modules.clear()
+            config.get_modules.update(described=described, undescribed=undescribed)
+
+            with pytest.raises(SystemExit):
+                config(configuration_prompted=True)
+
+        # Get labels and values shown in configuration screen
+        labels = [str(choice) for choice in captured_choices]
+        values = [getattr(choice, "value", choice) for choice in captured_choices]
+
+        # Values (saved in config) are always module names
+        assert values == ["described", "undescribed"]
+
+        if verbose:
+            assert all(isinstance(choice, TaggedValue) for choice in captured_choices)
+            assert labels == ["described: Clear described cache.", "undescribed"]
+        else:
+            assert labels == ["described", "undescribed"]
+
+        # Selected module saved by name
+        assert config.get_config_data["enabled"] == ["described"]
+
+    def test_configure_verbose_descriptions_truncated(self, monkeypatch: MonkeyPatch):
+        """Test long module descriptions are cut to fit one terminal line."""
+
+        from mac_cleanup.console import console
+
+        # Narrow terminal
+        width = 30
+        monkeypatch.setattr(console, "_width", width)
+
+        # Simulate verbose flag
+        monkeypatch.setattr("mac_cleanup.parser.args.verbose", True)
+
+        def long_module():  # pragma: no cover
+            """Clear a very long list of caches that will never fit into a small terminal window."""
+
+        captured_choices: list[object] = list()
+
+        # Dummy prompt capturing shown choices
+        def dummy_prompt(questions: list[object], **kwargs: bool) -> dict[str, list[str]]:  # noqa
+            captured_choices.extend(questions[0].choices)  # pyright: ignore
+            return {"modules": ["long_module"]}
+
+        monkeypatch.setattr("inquirer.prompt", dummy_prompt)
+
+        with tempfile.NamedTemporaryFile(mode="w+") as f:
+            toml.dump(ConfigFile(enabled=["long_module"], custom_path=None), f)
+            f.flush()
+
+            config = Config(config_path_=Path(f.name))
+
+            config.get_modules.clear()
+            config.get_modules.update(long_module=long_module)
+
+            with pytest.raises(SystemExit):
+                config(configuration_prompted=True)
+
+        label = str(captured_choices[0])
+
+        # Label fits into terminal with checkbox prefix and is marked as cut
+        assert len(label) <= width - 8
+        assert label.startswith("long_module: Clear")
+        assert label.endswith("…")
+
+
+def test_default_modules_have_descriptions():
+    """Test every default module has a one-line description for configuration screen."""
+
+    from inspect import getmembers, isfunction
+
+    from mac_cleanup import default_modules
+
+    modules = getmembers(default_modules, isfunction)
+
+    assert modules
+    for name, module in modules:
+        assert Config.get_module_description(module), f"Module {name} has no description"
