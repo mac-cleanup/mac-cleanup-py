@@ -464,6 +464,27 @@ class TestConfig:
         assert config.get_config_data.get("enabled") == enabled_modules
 
     @pytest.mark.parametrize("verbose", [True, False])
+    def test_configure_descriptions_hint(self, verbose: bool, capsys: CaptureFixture[str], monkeypatch: MonkeyPatch):
+        """Test configuration screen hints at -v only when descriptions are hidden."""
+
+        monkeypatch.setattr("mac_cleanup.parser.args.verbose", verbose)
+        monkeypatch.setattr("inquirer.prompt", lambda *args, **kwargs: {"modules": ["xcode"]})  # pyright: ignore
+
+        with tempfile.NamedTemporaryFile(mode="w+") as f:
+            toml.dump(ConfigFile(enabled=["xcode"], custom_path=None), f)
+            f.flush()
+
+            config = Config(config_path_=Path(f.name))
+
+            with pytest.raises(SystemExit):
+                config(configuration_prompted=True)
+
+        captured_stdout = capsys.readouterr().out
+
+        assert "Controls" in captured_stdout
+        assert ("to see what each module cleans" in captured_stdout) is not verbose
+
+    @pytest.mark.parametrize("verbose", [True, False])
     def test_configure_verbose_descriptions(self, verbose: bool, monkeypatch: MonkeyPatch):
         """Test inline module descriptions in configuration screen of :class:`mac_cleanup.config.Config`"""
 
