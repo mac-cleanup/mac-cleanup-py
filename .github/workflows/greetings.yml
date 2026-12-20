@@ -11,6 +11,6 @@ jobs:
     steps:
     - uses: actions/first-interaction@v3
       with:
-        repo-token: ${{ secrets.GITHUB_TOKEN }}
-        issue-message: "👋🏻 Thank you for your feedback, gonna watch it soon"
-        pr-message: "👋🏻 Thank you for your first contribution, appreciate it, gonna watch it soon"
+        repo_token: ${{ secrets.GITHUB_TOKEN }}
+        issue_message: "👋🏻 Thank you for your feedback, gonna watch it soon"
+        pr_message: "👋🏻 Thank you for your first contribution, appreciate it, gonna watch it soon"
